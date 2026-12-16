@@ -58,11 +58,12 @@ pb <- ggplot(cor_df, aes(x = real_cor, y = syn_cor)) +
     geom_abline(slope = 1, intercept = 0, linetype = "dashed",
                 color = "#999999", linewidth = 0.3) +
     geom_point(size = 2.5, color = "#009E73", alpha = 0.8) +
-    annotate("text", x = -0.2, y = 0.9,
+    ## bottom right, clear of the points
+    annotate("text", x = 1, y = -0.45,
              label = paste0("Frobenius diff = ",
                  round(sqrt(sum((cor_real - cor_syn)^2)) /
                        length(cor_real), 4)),
-             size = 2.5, hjust = 0) +
+             size = 2.5, hjust = 1) +
     coord_equal(xlim = c(-0.5, 1), ylim = c(-0.5, 1)) +
     labs(x = "Real correlation", y = "Synthetic correlation",
          title = expression(bold("b"))) +
@@ -80,21 +81,21 @@ ks_mean <- val$value[val$metric == "ks_statistic_mean"]
 metric_df <- data.frame(
     metric = c("KS statistic", "Disc. AUC", "NN dist ratio"),
     value = c(ks_mean, disc_auc, privacy_ratio),
-    target = c(0, 0.5, 1),
-    good = c("< 0.1", "~ 0.5", "> 1.0"),
-    color = c(
-        ifelse(ks_mean < 0.1, "#009E73", "#D55E00"),
-        ifelse(abs(disc_auc - 0.5) < 0.05, "#009E73", "#D55E00"),
-        ifelse(privacy_ratio > 1, "#009E73", "#D55E00")),
+    ## one color for every bar: the bars show values, not verdicts
+    color = "#56B4E9",
     stringsAsFactors = FALSE)
+## position of the AUC bar on the axis, where the bars are sorted by name
+auc_x <- match("Disc. AUC", sort(unique(metric_df$metric)))
 
 pc <- ggplot(metric_df, aes(x = metric, y = value)) +
     geom_col(fill = metric_df$color, width = 0.5, alpha = 0.85) +
     geom_text(aes(label = sprintf("%.3f", value)),
               vjust = -0.3, size = 2.5) +
-    geom_hline(data = metric_df[metric_df$metric == "Disc. AUC", ],
-               aes(yintercept = 0.5), linetype = "dashed",
-               color = "#999999", linewidth = 0.3) +
+    ## 0.5 is the AUC of a classifier that cannot tell the tables apart;
+    ## the line is drawn under the AUC bar only
+    annotate("segment", x = auc_x - 0.35, xend = auc_x + 0.35,
+             y = 0.5, yend = 0.5, linetype = "dashed",
+             color = "#999999", linewidth = 0.3) +
     scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
     labs(x = NULL, y = "Value",
          title = expression(bold("c"))) +

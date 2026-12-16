@@ -14,10 +14,14 @@ reference:
       - validate_synthetic
       - model_fidelity
 
-  - title: "Privacy Assessment"
-    desc: "Evaluate re-identification and privacy risks."
+  - title: "Disclosure Diagnostics"
+    desc: >-
+      Heuristic diagnostics of how close the synthetic records are to the
+      real ones, and disclosure measures for chosen keys. Neither
+      estimates the probability that a person can be re-identified.
     contents:
       - privacy_risk
+      - disclosure_risk
 
   - title: "Method Comparison"
     desc: "Compare multiple synthesis approaches."

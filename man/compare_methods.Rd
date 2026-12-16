@@ -4,22 +4,47 @@
 \alias{compare_methods}
 \title{Compare multiple synthesis methods}
 \usage{
-compare_methods(data, n = nrow(data), seed = NULL)
+compare_methods(data, n = nrow(data), seed = NULL, strata = NULL)
 }
 \arguments{
 \item{data}{A data frame of real data.}
 
 \item{n}{Number of synthetic records. Default: same as input.}
 
-\item{seed}{Random seed passed to \code{\link[=synthesize]{synthesize()}}.}
+\item{seed}{Random seed: \code{NULL} or a single whole number. It is
+passed to \code{\link[=synthesize]{synthesize()}} for each method, and a second seed derived
+from it is passed to \code{\link[=validate_synthetic]{validate_synthetic()}}. If non-NULL, the whole
+table is the same wherever the RNG stream stands at the time of the
+call, for a given generator (\code{\link[=RNGkind]{RNGkind()}}), and the RNG state is
+restored afterward. With \code{NULL} the current RNG stream is used and
+advanced.}
+
+\item{strata}{\code{NULL} (the default) or the names of columns that define
+strata, passed to \code{\link[=synthesize]{synthesize()}} for the parametric method, which
+then synthesizes each stratum from its own rows. Naming an unordered
+categorical column here keeps its associations with the other
+columns. The bootstrap and noise methods resample whole rows, which
+keeps these associations anyway, and are run without \code{strata}.}
 }
 \value{
 A \code{method_comparison} object (tibble) with columns:
-\code{method}, \code{metric}, \code{value}, \code{interpretation}.
+\code{method}, \code{metric}, \code{value}, \code{interpretation}, \code{status}, \code{reason}
+and \code{n}, as described in \code{\link[=validate_synthetic]{validate_synthetic()}}. Metrics that could
+not be estimated for a method stay in the table with \code{value = NA}.
+The seeds used are stored in the \code{"seeds"} attribute, a list with
+elements \code{synthesis} and \code{validation}.
 }
 \description{
 Runs all three synthesis methods on the same data and returns
 a comparative validation table.
+}
+\details{
+The warnings and messages of \code{\link[=synthesize]{synthesize()}} are passed on. In
+particular, the bootstrap and noise methods each warn when they add
+continuous noise to numeric columns of few distinct whole numbers, such
+as 0/1 indicators, counts and scores; such columns are compared as the
+non-integer columns these methods return. Passed as factors or logical
+columns, they are copied by these two methods instead.
 }
 \examples{
 set.seed(42)

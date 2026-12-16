@@ -7,7 +7,7 @@ note <- if (length(meta$Version)) sprintf("R package version %s", meta$Version)
 bibentry(
   bibtype = "Manual",
   key     = "R-syntheticdata",
-  title   = "{syntheticdata}: Synthetic Clinical Data Generation and Privacy-Preserving Validation",
+  title   = "{syntheticdata}: Synthetic Clinical Data with Utility and Disclosure Diagnostics",
   author  = person("Cuiwei", "Gao", comment = c(ORCID = "0009-0002-4896-0601")),
   year    = year,
   note    = note,

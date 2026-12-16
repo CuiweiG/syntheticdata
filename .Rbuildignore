@@ -11,4 +11,5 @@
 ^codemeta\.json$
 ^codecov\.yml$
 ^inst/notes$
+^inst/scripts$
 ^\.mailmap$
