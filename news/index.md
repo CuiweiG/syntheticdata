@@ -2,6 +2,8 @@
 
 ## syntheticdata 0.1.2
 
+CRAN release: 2026-12-19
+
 ### Real data in the returned object
 
 - [`synthesize()`](https://cuiweig.github.io/syntheticdata/reference/synthesize.md)

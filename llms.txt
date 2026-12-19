@@ -37,7 +37,9 @@ synthetic iris data](reference/figures/fig1_synthetic_validation.png)
 > distance ratio. Two synthetic records lie at distance 0; one of them
 > (0.7%) also has the species of its real match and so is identical to a
 > real record. The real data hold one pair of identical records. Data:
-> Fisher (1936) *Ann. Eugenics* 7:179.
+> the iris measurements collected by Anderson (1935) and published by
+> Fisher (1936), as supplied with R in
+> [`datasets::iris`](https://rdrr.io/r/datasets/iris.html).
 
 ## Overview
 
@@ -198,8 +200,24 @@ and per-pair tables behind the summary rows.
 
 ## Key references
 
-- Jordon J et al. (2022). Synthetic Data – what, why and how? *arXiv
+- Anderson E (1935). The irises of the Gaspe Peninsula. *Bulletin of the
+  American Iris Society* 59:2-5.
+- Fisher RA (1936). The use of multiple measurements in taxonomic
+  problems. *Annals of Eugenics* 7(2):179-188.
+  <doi:10.1111/j.1469-1809.1936.tb02137.x>
+- Jordon J, Szpruch L, Houssiau F, Bottarelli M, Cherubin G, Maple C,
+  Cohen SN, Weller A (2022). Synthetic Data – what, why and how? *arXiv
   preprint* arXiv:2205.03257. <doi:10.48550/arXiv.2205.03257>
+- Nelsen RB (2006). *An Introduction to Copulas*. Springer, New York.
+  <doi:10.1007/0-387-28678-0>
+- Olsson U (1979). Maximum likelihood estimation of the polychoric
+  correlation coefficient. *Psychometrika* 44(4):443-460.
+  <doi:10.1007/BF02296207>
+- Olsson U, Drasgow F, Dorans NJ (1982). The polyserial correlation
+  coefficient. *Psychometrika* 47(3):337-347. <doi:10.1007/BF02294164>
+- Raab GM, Nowok B, Dibben C (2024). Practical privacy metrics for
+  synthetic data. *arXiv preprint* arXiv:2406.16826.
+  <doi:10.48550/arXiv.2406.16826>
 - Snoke J, Raab GM, Nowok B, Dibben C, Slavkovic A (2018). General and
   specific utility measures for synthetic data. *JRSS-A* 181(3):663-688.
   <doi:10.1111/rssa.12358>

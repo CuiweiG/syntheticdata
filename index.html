@@ -79,7 +79,7 @@
 <p><img src="reference/figures/fig1_synthetic_validation.png" width="100%" alt="Densities, correlations and nearest-neighbor distances of real and synthetic iris data"></p>
 </div>
 <blockquote>
-<p><strong>Figure 1 | Utility and disclosure diagnostics for a synthetic version of Fisher’s iris data.</strong> The figure and the numbers in this caption were produced with version 0.1.2 of the package by <code>inst/scripts/gen_figures.R</code>, which is kept in the GitHub repository and not in the package. The four measurements of the 150 flowers were synthesized via Gaussian copula and the species drawn from its observed frequencies. (<strong>a</strong>) Densities of the real (shaded) and synthetic (line) values, with the two-sample KS statistic of each measurement (mean 0.06). (<strong>b</strong>) Correlation of each pair of measurements, real against synthetic; the dashed line marks equality (Frobenius diff = 0.0169). SL, sepal length; SW, sepal width; PL, petal length; PW, petal width. (<strong>c</strong>) Distance from each synthetic record to its nearest real record and from each real record to its nearest other real record, with the measurements scaled by their standard deviations in the real data; dashed lines mark the medians. The synthetic median is 1.475 times the real one, the nearest-neighbor distance ratio. Two synthetic records lie at distance 0; one of them (0.7%) also has the species of its real match and so is identical to a real record. The real data hold one pair of identical records. Data: Fisher (1936) <em>Ann. Eugenics</em> 7:179.</p>
+<p><strong>Figure 1 | Utility and disclosure diagnostics for a synthetic version of Fisher’s iris data.</strong> The figure and the numbers in this caption were produced with version 0.1.2 of the package by <code>inst/scripts/gen_figures.R</code>, which is kept in the GitHub repository and not in the package. The four measurements of the 150 flowers were synthesized via Gaussian copula and the species drawn from its observed frequencies. (<strong>a</strong>) Densities of the real (shaded) and synthetic (line) values, with the two-sample KS statistic of each measurement (mean 0.06). (<strong>b</strong>) Correlation of each pair of measurements, real against synthetic; the dashed line marks equality (Frobenius diff = 0.0169). SL, sepal length; SW, sepal width; PL, petal length; PW, petal width. (<strong>c</strong>) Distance from each synthetic record to its nearest real record and from each real record to its nearest other real record, with the measurements scaled by their standard deviations in the real data; dashed lines mark the medians. The synthetic median is 1.475 times the real one, the nearest-neighbor distance ratio. Two synthetic records lie at distance 0; one of them (0.7%) also has the species of its real match and so is identical to a real record. The real data hold one pair of identical records. Data: the iris measurements collected by Anderson (1935) and published by Fisher (1936), as supplied with R in <code><a href="https://rdrr.io/r/datasets/iris.html" class="external-link">datasets::iris</a></code>.</p>
 </blockquote>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
@@ -275,7 +275,18 @@
 <h2 id="key-references">Key references<a class="anchor" aria-label="anchor" href="#key-references"></a>
 </h2>
 <ul>
-<li>Jordon J et al. (2022). Synthetic Data – what, why and how? <em>arXiv preprint</em> arXiv:2205.03257. <a href="doi:10.48550/arXiv.2205.03257" class="uri">doi:10.48550/arXiv.2205.03257</a>
+<li>Anderson E (1935). The irises of the Gaspe Peninsula. <em>Bulletin of the American Iris Society</em> 59:2-5.</li>
+<li>Fisher RA (1936). The use of multiple measurements in taxonomic problems. <em>Annals of Eugenics</em> 7(2):179-188. <a href="doi:10.1111/j.1469-1809.1936.tb02137.x" class="uri">doi:10.1111/j.1469-1809.1936.tb02137.x</a>
+</li>
+<li>Jordon J, Szpruch L, Houssiau F, Bottarelli M, Cherubin G, Maple C, Cohen SN, Weller A (2022). Synthetic Data – what, why and how? <em>arXiv preprint</em> arXiv:2205.03257. <a href="doi:10.48550/arXiv.2205.03257" class="uri">doi:10.48550/arXiv.2205.03257</a>
+</li>
+<li>Nelsen RB (2006). <em>An Introduction to Copulas</em>. Springer, New York. <a href="doi:10.1007/0-387-28678-0" class="uri">doi:10.1007/0-387-28678-0</a>
+</li>
+<li>Olsson U (1979). Maximum likelihood estimation of the polychoric correlation coefficient. <em>Psychometrika</em> 44(4):443-460. <a href="doi:10.1007/BF02296207" class="uri">doi:10.1007/BF02296207</a>
+</li>
+<li>Olsson U, Drasgow F, Dorans NJ (1982). The polyserial correlation coefficient. <em>Psychometrika</em> 47(3):337-347. <a href="doi:10.1007/BF02294164" class="uri">doi:10.1007/BF02294164</a>
+</li>
+<li>Raab GM, Nowok B, Dibben C (2024). Practical privacy metrics for synthetic data. <em>arXiv preprint</em> arXiv:2406.16826. <a href="doi:10.48550/arXiv.2406.16826" class="uri">doi:10.48550/arXiv.2406.16826</a>
 </li>
 <li>Snoke J, Raab GM, Nowok B, Dibben C, Slavkovic A (2018). General and specific utility measures for synthetic data. <em>JRSS-A</em> 181(3):663-688. <a href="doi:10.1111/rssa.12358" class="uri">doi:10.1111/rssa.12358</a>
 </li>
