@@ -16,12 +16,16 @@ Validate synthetic data quality and assess statistical utility.
 - [`model_fidelity()`](https://cuiweig.github.io/syntheticdata/reference/model_fidelity.md)
   : Downstream model fidelity test
 
-## Privacy Assessment
+## Disclosure Diagnostics
 
-Evaluate re-identification and privacy risks.
+Heuristic diagnostics of how close the synthetic records are to the real
+ones, and disclosure measures for chosen keys. Neither estimates the
+probability that a person can be re-identified.
 
 - [`privacy_risk()`](https://cuiweig.github.io/syntheticdata/reference/privacy_risk.md)
   : Compute privacy risk metrics
+- [`disclosure_risk()`](https://cuiweig.github.io/syntheticdata/reference/disclosure_risk.md)
+  : Disclosure measures for chosen keys and a target
 
 ## Method Comparison
 

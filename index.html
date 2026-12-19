@@ -4,24 +4,30 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Synthetic Clinical Data Generation and Privacy-Preserving Validation • syntheticdata</title>
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<title>Synthetic Clinical Data with Utility and Disclosure Diagnostics • syntheticdata</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
+<script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Synthetic Clinical Data Generation and Privacy-Preserving Validation">
-<meta name="description" content="Generates synthetic clinical datasets that preserve statistical properties while reducing re-identification risk. Implements Gaussian copula simulation, bootstrap with noise injection, and Laplace noise perturbation, with built-in utility and privacy validation metrics. Useful for privacy-aware data sharing in multi-site clinical research. Validates synthetic data quality via distributional similarity (Kolmogorov-Smirnov), discriminative accuracy (real-vs-synthetic classifier), and nearest-neighbor privacy ratio. Methods described in Jordon et al. (2022) &lt;doi:10.48550/arXiv.2205.03257&gt; and Snoke et al. (2018) &lt;doi:10.1111/rssa.12358&gt;.">
-<meta property="og:description" content="Generates synthetic clinical datasets that preserve statistical properties while reducing re-identification risk. Implements Gaussian copula simulation, bootstrap with noise injection, and Laplace noise perturbation, with built-in utility and privacy validation metrics. Useful for privacy-aware data sharing in multi-site clinical research. Validates synthetic data quality via distributional similarity (Kolmogorov-Smirnov), discriminative accuracy (real-vs-synthetic classifier), and nearest-neighbor privacy ratio. Methods described in Jordon et al. (2022) &lt;doi:10.48550/arXiv.2205.03257&gt; and Snoke et al. (2018) &lt;doi:10.1111/rssa.12358&gt;.">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Synthetic Clinical Data with Utility and Disclosure Diagnostics">
+<meta name="description" content="Generates synthetic versions of clinical datasets by Gaussian copula simulation, bootstrap with noise injection, and Laplace noise perturbation. Assesses how well the synthetic data reproduce the real data via distributional similarity (Kolmogorov-Smirnov), discriminative accuracy (real-vs-synthetic classifier), propensity score mean squared error and downstream model fidelity. The privacy and disclosure measures, such as the nearest-neighbor distance ratio and the share of real records whose key combination is unique in both the real and the synthetic data, are heuristic diagnostics of how much synthetic records resemble real ones, not privacy guarantees. Methods described in Jordon et al. (2022) &lt;doi:10.48550/arXiv.2205.03257&gt; and Snoke et al. (2018) &lt;doi:10.1111/rssa.12358&gt;.">
+<meta property="og:description" content="Generates synthetic versions of clinical datasets by Gaussian copula simulation, bootstrap with noise injection, and Laplace noise perturbation. Assesses how well the synthetic data reproduce the real data via distributional similarity (Kolmogorov-Smirnov), discriminative accuracy (real-vs-synthetic classifier), propensity score mean squared error and downstream model fidelity. The privacy and disclosure measures, such as the nearest-neighbor distance ratio and the share of real records whose key combination is unique in both the real and the synthetic data, are heuristic diagnostics of how much synthetic records resemble real ones, not privacy guarantees. Methods described in Jordon et al. (2022) &lt;doi:10.48550/arXiv.2205.03257&gt; and Snoke et al. (2018) &lt;doi:10.1111/rssa.12358&gt;.">
+<meta property="og:image" content="https://cuiweig.github.io/syntheticdata/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="index.html">syntheticdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -44,6 +50,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/CuiweiG/syntheticdata/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -51,37 +65,43 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div class="section level1" align="center">
-<div class="page-header"><h1 id="syntheticdata">syntheticdata<a class="anchor" aria-label="anchor" href="#syntheticdata"></a>
-</h1></div>
-<p><em>Synthetic Clinical Data Generation with Privacy-Utility Validation</em></p>
-<p><a href="https://CRAN.R-project.org/package=syntheticdata" class="external-link"><img src="https://www.r-pkg.org/badges/version/syntheticdata" alt="CRAN status"></a> <a href="https://cran.r-project.org/web/checks/check_results_syntheticdata.html" class="external-link"><img src="https://badges.cranchecks.info/worst/syntheticdata.svg" alt="CRAN checks"></a> <a href="https://CRAN.R-project.org/package=syntheticdata" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/syntheticdata" alt="CRAN downloads"></a> <a href="https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml" class="external-link"><img src="https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml/badge.svg" alt="R-CMD-check"></a> <a href="https://doi.org/10.32614/CRAN.package.syntheticdata" class="external-link"><img src="https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.syntheticdata-blue.svg" alt="DOI"></a> <a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></p>
+  <main id="main" class="col-md-9"><div class="section level1">
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="syntheticdata-">syntheticdata <a class="anchor" aria-label="anchor" href="#syntheticdata-"></a>
+</h1>
 </div>
-<p align="center">
-<img src="reference/figures/privacy_utility_hero.png" width="85%" alt="Three-panel publication-standard comparison of Gaussian copula, bootstrap, and Laplace-noise synthesis on the UCI Wisconsin Breast Cancer dataset (N=683, 9 features, 10 seeds per method). Panel a shows the privacy-utility trade-off as a scatter with 95 percent confidence ellipses on the plane of distributional fidelity versus NN distance ratio. Panel b shows multivariate fidelity (Frobenius norm of the real-minus-synthetic correlation matrix) as a dotplot with median crossbars. Panel c is a horizontal grouped bar chart of per-feature KS distances (median and IQR across seeds), variables named from the UCI codebook. Rendered at 600 DPI via ragg with Okabe-Ito colorblind-safe palette; vector PDF at man/figures/privacy_utility_hero.pdf."></p>
-<hr>
+<!-- badges: start -->
+
+<p><em>Synthetic Clinical Data with Utility and Disclosure Diagnostics</em></p>
+<p><code>syntheticdata</code> makes synthetic versions of a single clinical table by one of three simple methods and reports how well they reproduce the real data and how close their records lie to the real ones, for analysts who want such a table to develop and test analysis code, to teach, or to check methods.</p>
+<p>Close agreement with the real table does not rule out synthetic records identical to real ones. On Fisher’s iris data (Figure 1), the Gaussian copula reproduces the marginal distributions and the correlations well, and one of its 150 records matches a real record exactly. <code>syntheticdata</code> reports such matches in the same output as the utility measures, next to how often the real table repeats its own records.</p>
+<div align="center">
+<p><img src="reference/figures/fig1_synthetic_validation.png" width="100%" alt="Densities, correlations and nearest-neighbor distances of real and synthetic iris data"></p>
+</div>
+<blockquote>
+<p><strong>Figure 1 | Utility and disclosure diagnostics for a synthetic version of Fisher’s iris data.</strong> The figure and the numbers in this caption were produced with version 0.1.2 of the package by <code>inst/scripts/gen_figures.R</code>, which is kept in the GitHub repository and not in the package. The four measurements of the 150 flowers were synthesized via Gaussian copula and the species drawn from its observed frequencies. (<strong>a</strong>) Densities of the real (shaded) and synthetic (line) values, with the two-sample KS statistic of each measurement (mean 0.06). (<strong>b</strong>) Correlation of each pair of measurements, real against synthetic; the dashed line marks equality (Frobenius diff = 0.0169). SL, sepal length; SW, sepal width; PL, petal length; PW, petal width. (<strong>c</strong>) Distance from each synthetic record to its nearest real record and from each real record to its nearest other real record, with the measurements scaled by their standard deviations in the real data; dashed lines mark the medians. The synthetic median is 1.475 times the real one, the nearest-neighbor distance ratio. Two synthetic records lie at distance 0; one of them (0.7%) also has the species of its real match and so is identical to a real record. The real data hold one pair of identical records. Data: Fisher (1936) <em>Ann. Eugenics</em> 7:179.</p>
+</blockquote>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
-<p><code>syntheticdata</code> generates synthetic clinical datasets that preserve statistical properties while reducing re-identification risk. Useful for privacy-aware data sharing in multi-site clinical research.</p>
+<p>Not intended for:</p>
+<ul>
+<li>deciding whether a synthetic version of confidential data may be shared: that is a disclosure-control decision, which these heuristic diagnostics cannot settle. They are not privacy guarantees, and no method here offers a formal guarantee such as differential privacy;</li>
+<li>longitudinal, linked or time-to-event data: each method treats the rows of one table as independent records;</li>
+<li>data whose analysis rests on relations that the parametric method does not reproduce, such as interactions, non-monotone relations and structural zeros (see <code><a href="reference/synthesize.html">?synthesize</a></code>).</li>
+</ul>
+<p>What it does:</p>
 <ul>
 <li>
-<strong>Generation</strong>: Gaussian copula, bootstrap with noise, Laplace noise perturbation</li>
+<strong>Generation</strong>: a Gaussian copula for continuous, binary and ordinal columns (latent correlations from normal scores, polyserial and polychoric estimates; unordered categorical columns are drawn on their own unless named in <code>strata</code>), bootstrap with noise, Laplace noise perturbation</li>
 <li>
-<strong>Validation</strong>: distributional fidelity (KS), correlation preservation, discriminative accuracy</li>
+<strong>Validation</strong>: distributional fidelity of numeric columns (KS) and of categorical ones (total variation distance), correlation preservation as an average and as the worst single pair, two-way tables of categorical pairs, discriminative accuracy, and the pMSE and its ratio (Snoke et al. 2018), whose propensity model has main effects only and so cannot see a change in the association between columns</li>
 <li>
-<strong>Privacy assessment</strong>: nearest-neighbor distance ratio, membership inference, attribute disclosure risk</li>
+<strong>Privacy diagnostics</strong>: nearest-neighbor distance ratio with simulation-calibrated bands, share of synthetic records that match a real record next to the share of real records that the real table repeats, real-versus-synthetic classifier accuracy, attribute disclosure risk, and with <code><a href="reference/disclosure_risk.html">disclosure_risk()</a></code> replicated uniques and DiSCO for chosen keys</li>
 <li>
-<strong>Benchmarking</strong>: <code><a href="reference/compare_methods.html">compare_methods()</a></code> runs all methods on the same data; <code><a href="reference/model_fidelity.html">model_fidelity()</a></code> measures train-on-synthetic, test-on-real predictive performance</li>
+<strong>Benchmarking</strong>: <code><a href="reference/compare_methods.html">compare_methods()</a></code> runs all methods on the same data; <code><a href="reference/model_fidelity.html">model_fidelity()</a></code> compares a model trained on synthetic data with one trained on real data, both evaluated on the real table or on real records held out of the synthesis</li>
 </ul>
-<p>Unlike <code>synthpop</code> (survey data) or <code>simPop</code> (census microsimulation), <code>syntheticdata</code> integrates generation with privacy-utility validation in a single lightweight framework oriented toward clinical research.</p>
-<hr>
-<div align="center">
-<p><img src="reference/figures/fig1_synthetic_validation.png" width="700" alt="Synthetic data validation"></p>
-</div>
-<blockquote>
-<p><strong>Figure 1 | Synthetic data preserves statistical properties while ensuring privacy.</strong> Fisher’s iris dataset (<em>n</em> = 150, 4 numeric variables) synthesized via Gaussian copula. (<strong>a</strong>) Marginal density overlays: synthetic (orange) closely matches real (blue) across all variables (mean KS = 0.06). (<strong>b</strong>) Pairwise correlation preservation (Frobenius diff = 0.028). (<strong>c</strong>) Validation metrics: discriminative AUC = 0.53 (indistinguishable from random), nearest-neighbor distance ratio = 1.73 (no privacy leakage). Data: Fisher (1936) <em>Ann. Eugenics</em> 7:179.</p>
-</blockquote>
+<p><code>synthpop</code> synthesizes confidential microdata in general and has utility and disclosure measures of its own; <code>simPop</code> simulates populations from survey data. <code>syntheticdata</code> is aimed at clinical tables and puts privacy diagnostics next to the utility measures. Besides base R it depends on <code>cli</code>, <code>dplyr</code> and <code>tibble</code> only.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -100,28 +120,81 @@
 </tr></thead>
 <tbody>
 <tr>
-<td><code>synthpop</code></td>
-<td>Survey/census data (CART-based)</td>
-<td>syntheticdata targets clinical data with Gaussian copula preserving correlation structure</td>
+<td><a href="https://CRAN.R-project.org/package=synthpop" class="external-link"><code>synthpop</code></a></td>
+<td>Synthetic versions of confidential microdata in general: sequential conditional synthesis of numeric and categorical variables together (CART, ctree, ranger, parametric and log-linear methods), with missing-value codes, survival times, strata and rules; utility measures of its own (<code>utility.gen()</code> for the pMSE and related statistics, <code>utility.tab()</code> for tables of counts, <code>compare()</code> for marginals and fitted models) and disclosure measures (<code>disclosure()</code>, <code>multi.disclosure()</code>)</td>
+<td>syntheticdata uses a Gaussian copula over mixed column types and reports a nearest-neighbor distance ratio, a real-versus-synthetic classifier and the share of synthetic records that match a real one; on tables without missing values its <code>pmse</code> row reproduces <code>utility.gen(method = "logit", maxorder = 0)</code>, apart from the cases listed in the vignette</td>
 </tr>
 <tr>
-<td><code>simPop</code></td>
-<td>Population microsimulation</td>
-<td>syntheticdata integrates privacy metrics (NN ratio, membership inference)</td>
+<td><a href="https://CRAN.R-project.org/package=flexsynth" class="external-link"><code>flexsynth</code></a></td>
+<td>Sequential CART, random forest and GLM synthesis of flat, longitudinal and linked tables, with missing-value indicators, an opt-in (epsilon, delta) differential privacy track, holdout membership inference, TCAP, pMSE and pooled inference</td>
+<td>syntheticdata synthesizes one flat table, has no differential privacy option and no pooled inference</td>
 </tr>
 <tr>
-<td><code>simstudy</code></td>
-<td>Simulation for trials</td>
+<td><a href="https://CRAN.R-project.org/package=rsdv" class="external-link"><code>rsdv</code></a></td>
+<td>Gaussian copula synthesis with parametric marginal selection, categorical and boolean columns in the joint copula, metadata, constraints, conditional sampling, and quality, machine-learning efficacy and privacy reports</td>
+<td>the copula of syntheticdata takes continuous, binary and ordinal columns and draws unordered categories on their own unless they are named in <code>strata</code>; besides the copula it has two resampling methods and key-based disclosure measures</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=SynthesizerPlus" class="external-link"><code>SynthesizerPlus</code></a></td>
+<td>Copula-based synthesis of mixed types with evaluation tools and a vignette on releasing confidential microdata</td>
+<td>besides a Gaussian copula, syntheticdata has two resampling methods and compares the three in one call</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=synthesizer" class="external-link"><code>synthesizer</code></a></td>
+<td>Light synthesis (imports <code>stats</code> only, two exported functions) of numeric, categorical, mixed and time-series data, with one parameter that trades rank correlation with the original data against decorrelation; reproduces missing-data patterns</td>
+<td>
+<code>synthesizer</code> has no utility or privacy metrics; syntheticdata reports both</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=arf" class="external-link"><code>arf</code></a></td>
+<td>Adversarial random forests for density estimation and generation with mixed continuous and categorical data (Watson et al., AISTATS 2023), capturing non-linear and categorical dependence</td>
+<td>
+<code>arf</code> has no utility or privacy evaluation; syntheticdata reports both, but its Gaussian copula does not capture non-linear dependence</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=riskutility" class="external-link"><code>riskutility</code></a></td>
+<td>Evaluation only: distance-based measures (<code>dcr</code>, <code>nndr</code>, <code>ims</code>) with a train/holdout comparison, the CAP family, membership inference, singling out and linkability, k-anonymity and l-diversity, and utility measures (pMSE, SPECKS, energy distance, MMD, TSTR); accepts data frames and wraps <code>synthpop</code>, <code>simPop</code> and <code>sdcMicro</code> output; states that its metrics are empirical, not guarantees</td>
+<td>
+<code>riskutility</code> generates no synthetic data; syntheticdata generates the data and has a smaller set of diagnostics</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=dataganger" class="external-link"><code>dataganger</code></a></td>
+<td>Synthetic doubles for prototyping, teaching and app development, with data profiling, utility comparison and disclosure-risk warnings; states that its outputs do not guarantee privacy</td>
+<td>
+<code>dataganger</code> also assesses and enforces k-anonymity, which syntheticdata does not; syntheticdata reports distance-ratio, classifier and disclosure diagnostics instead</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=tidysynthesis" class="external-link"><code>tidysynthesis</code></a></td>
+<td>A <code>tidymodels</code> interface for sequential synthesis with any <code>parsnip</code> model, noise mechanisms and constraints (arXiv 2607.12611); its documented functions include a KS distance but no disclosure-risk measures</td>
+<td>syntheticdata has three fixed methods and its own diagnostics, and besides base R imports only <code>cli</code>, <code>dplyr</code> and <code>tibble</code>
+</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=sdcMicro" class="external-link"><code>sdcMicro</code></a></td>
+<td>Disclosure-risk estimation and anonymization of the original microdata</td>
+<td>syntheticdata replaces the records with synthetic ones instead of anonymizing them</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=simPop" class="external-link"><code>simPop</code></a></td>
+<td>Synthetic populations with hierarchical structure from survey data</td>
+<td>syntheticdata integrates privacy diagnostics (NN ratio, real-versus-synthetic classifier, matching records)</td>
+</tr>
+<tr>
+<td><a href="https://CRAN.R-project.org/package=simstudy" class="external-link"><code>simstudy</code></a></td>
+<td>Simulation of study data from user-specified distributions</td>
 <td>syntheticdata generates from real data, not from specified distributions</td>
 </tr>
 </tbody>
 </table>
-<p>The gap: <strong>no CRAN package combines generation + privacy assessment + downstream model fidelity testing in one workflow.</strong> Existing tools either generate without validating, or validate without privacy-aware metrics.</p>
+<p>The rows on other packages summarize their CRAN pages and documentation as of December 2026.</p>
+<p>In syntheticdata, generation, privacy diagnostics and downstream model fidelity work on one object, and a diagnostic that cannot be computed says why instead of returning a number.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Complete workflow in 3 lines</span></span>
+<code class="sourceCode R"><span><span class="co"># One object through the workflow</span></span>
 <span><span class="va">syn</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">clinical_data</span>, method <span class="op">=</span> <span class="st">"parametric"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/privacy_risk.html">privacy_risk</a></span><span class="op">(</span><span class="va">syn</span>, sensitive_cols <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"diagnosis"</span>, <span class="st">"age"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/privacy_risk.html">privacy_risk</a></span><span class="op">(</span><span class="va">syn</span>, sensitive_cols <span class="op">=</span> <span class="st">"age"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/disclosure_risk.html">disclosure_risk</a></span><span class="op">(</span><span class="va">syn</span>, keys <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sex"</span>, <span class="st">"age_group"</span><span class="op">)</span>, target <span class="op">=</span> <span class="st">"diagnosis"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/model_fidelity.html">model_fidelity</a></span><span class="op">(</span><span class="va">syn</span>, outcome <span class="op">=</span> <span class="st">"readmission"</span><span class="op">)</span></span></code></pre></div>
+<p><code><a href="reference/privacy_risk.html">privacy_risk()</a></code> assesses numeric sensitive columns only; a categorical one, such as a diagnosis, is listed there as not estimable. <code><a href="reference/disclosure_risk.html">disclosure_risk()</a></code> takes categorical keys and a categorical target and computes the replicated-uniques and DiSCO measures of Raab, Nowok and Dibben as <code><a href="https://rdrr.io/pkg/synthpop/man/disclosure.html" class="external-link">synthpop::disclosure()</a></code> defines them, without that function’s grouping, exclusion and checking options; the values depend on the keys chosen and a low value is not a guarantee.</p>
 <hr>
 </div>
 <div class="section level2">
@@ -140,12 +213,22 @@
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CuiweiG/syntheticdata" class="external-link">syntheticdata</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Synthesize from real clinical data</span></span>
-<span><span class="va">syn</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">iris</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, seed <span class="op">=</span> <span class="fl">42</span><span class="op">)</span></span>
+<span><span class="co"># Synthesize from real clinical data. Species is an unordered category:</span></span>
+<span><span class="co"># named in `strata`, it keeps its association with the measurements,</span></span>
+<span><span class="co"># which are synthesized within each species</span></span>
+<span><span class="va">syn</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">iris</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, seed <span class="op">=</span> <span class="fl">42</span>,</span>
+<span>                  strata <span class="op">=</span> <span class="st">"Species"</span><span class="op">)</span></span>
 <span><span class="va">syn</span></span>
 <span></span>
 <span><span class="co"># Validate utility and privacy</span></span>
-<span><span class="fu"><a href="reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">syn</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">syn</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># `syn` keeps the real table in `syn$real`. To pass on synthetic</span></span>
+<span><span class="co"># records only, leave it out and supply it where it is needed.</span></span>
+<span><span class="va">shareable</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">iris</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, seed <span class="op">=</span> <span class="fl">42</span>,</span>
+<span>                        strata <span class="op">=</span> <span class="st">"Species"</span>, retain_real <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">shareable</span>, real <span class="op">=</span> <span class="va">iris</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<p>In <code><a href="reference/validate_synthetic.html">validate_synthetic()</a></code>, <code><a href="reference/privacy_risk.html">privacy_risk()</a></code>, <code><a href="reference/compare_methods.html">compare_methods()</a></code> and <code><a href="reference/model_fidelity.html">model_fidelity()</a></code>, a value that cannot be computed is returned as <code>NA</code> with a <code>status</code> and a <code>reason</code>, never with a low-risk label. The risk labels come from fixed thresholds, for a first reading, and are not a privacy guarantee. A metric for which no published threshold is known carries no verdict word at all. <code>attr(validate_synthetic(syn), "details")</code> holds the per-column and per-pair tables behind the summary rows.</p>
 </div>
 <div class="section level2">
 <h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
@@ -166,7 +249,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/validate_synthetic.html">validate_synthetic()</a></code></td>
-<td>Compute utility and privacy metrics (KS, AUC, NN ratio)</td>
+<td>Compute utility and privacy metrics (KS, total variation, correlation, pMSE ratio, AUC, NN ratio, copied records)</td>
 </tr>
 <tr>
 <td><code><a href="reference/compare_methods.html">compare_methods()</a></code></td>
@@ -174,11 +257,15 @@
 </tr>
 <tr>
 <td><code><a href="reference/privacy_risk.html">privacy_risk()</a></code></td>
-<td>Assess re-identification risk (NN ratio, membership inference, attribute disclosure)</td>
+<td>Privacy diagnostics (NN ratio, real-vs-synthetic classifier accuracy, attribute disclosure)</td>
+</tr>
+<tr>
+<td><code><a href="reference/disclosure_risk.html">disclosure_risk()</a></code></td>
+<td>Identity and attribute disclosure measures for chosen categorical keys and a target (replicated uniques, DiSCO)</td>
 </tr>
 <tr>
 <td><code><a href="reference/model_fidelity.html">model_fidelity()</a></code></td>
-<td>Train-on-synthetic, test-on-real predictive model comparison</td>
+<td>Synthetic-trained versus real-trained model, evaluated on the real table or on held-out records</td>
 </tr>
 </tbody>
 </table>
@@ -190,7 +277,7 @@
 <ul>
 <li>Jordon J et al. (2022). Synthetic Data – what, why and how? <em>arXiv preprint</em> arXiv:2205.03257. <a href="doi:10.48550/arXiv.2205.03257" class="uri">doi:10.48550/arXiv.2205.03257</a>
 </li>
-<li>Snoke J et al. (2018). General and specific utility measures for synthetic data. <em>JRSS-A</em> 181:663. <a href="doi:10.1111/rssa.12358" class="uri">doi:10.1111/rssa.12358</a>
+<li>Snoke J, Raab GM, Nowok B, Dibben C, Slavkovic A (2018). General and specific utility measures for synthetic data. <em>JRSS-A</em> 181(3):663-688. <a href="doi:10.1111/rssa.12358" class="uri">doi:10.1111/rssa.12358</a>
 </li>
 </ul>
 </div>
@@ -199,7 +286,7 @@
 </h2>
 <p>MIT</p>
 </div>
-
+</div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">
@@ -240,7 +327,17 @@
 </ul>
 </div>
 
-
+<div class="dev-status">
+<h2 data-toc-skip>Dev status</h2>
+<ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=syntheticdata" class="external-link"><img src="https://www.r-pkg.org/badges/version/syntheticdata" alt="CRAN status"></a></li>
+<li><a href="https://cran.r-project.org/web/checks/check_results_syntheticdata.html" class="external-link"><img src="https://badges.cranchecks.info/worst/syntheticdata.svg" alt="CRAN checks"></a></li>
+<li><a href="https://CRAN.R-project.org/package=syntheticdata" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/syntheticdata" alt="CRAN downloads"></a></li>
+<li><a href="https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml" class="external-link"><img src="https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml/badge.svg" alt="R-CMD-check"></a></li>
+<li><a href="https://doi.org/10.32614/CRAN.package.syntheticdata" class="external-link"><img src="https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.syntheticdata-blue.svg" alt="DOI"></a></li>
+<li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT"></a></li>
+</ul>
+</div>
 
   </aside>
 </div>

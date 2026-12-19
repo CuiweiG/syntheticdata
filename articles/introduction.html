@@ -5,7 +5,12 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Generating and validating synthetic clinical data • syntheticdata</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="../favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<link rel="icon" sizes="any" href="../favicon.ico">
+<link rel="manifest" href="../site.webmanifest">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
@@ -15,11 +20,11 @@
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">syntheticdata</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -42,6 +47,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/CuiweiG/syntheticdata/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -54,8 +67,7 @@
 
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
-
-      <h1>Generating and validating synthetic clinical data</h1>
+      <img src="../logo.png" class="logo" alt=""><h1>Generating and validating synthetic clinical data</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/CuiweiG/syntheticdata/blob/main/vignettes/introduction.Rmd" class="external-link"><code>vignettes/introduction.Rmd</code></a></small>
@@ -67,121 +79,339 @@
 <div class="section level2">
 <h2 id="motivation">Motivation<a class="anchor" aria-label="anchor" href="#motivation"></a>
 </h2>
-<p>Sharing individual-level clinical data across institutions is often
-restricted by privacy regulations and institutional review boards.
-Synthetic data preserves the statistical properties of real data while
-reducing re-identification risk, enabling multi-site collaboration
-without data transfer.</p>
+<p>Access to individual-level clinical data is often restricted by
+privacy regulations and institutional review boards, which makes it hard
+to develop and test analysis code, to teach with realistic data, or to
+check a method on data shaped like a real table. A synthetic table that
+reproduces the statistical properties of the real one can serve these
+purposes. This package generates such tables and reports two kinds of
+diagnostics: how well the synthetic data reproduce the real data, and
+how close the synthetic records lie to the real ones. The privacy and
+disclosure measures are heuristic diagnostics, not privacy guarantees.
+Whether a synthetic version of confidential data may be shared is a
+disclosure-control decision, which these diagnostics cannot settle.</p>
 </div>
 <div class="section level2">
 <h2 id="example-synthesizing-patient-records">Example: synthesizing patient records<a class="anchor" aria-label="anchor" href="#example-synthesizing-patient-records"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CuiweiG/syntheticdata" class="external-link">syntheticdata</a></span><span class="op">)</span></span></code></pre></div>
+<p>The example table has 500 simulated patients. Systolic blood pressure
+rises with age, a performance score from 0 to 3 is higher in older
+patients, and the outcome is more likely at higher age and less likely
+under treatment.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">42</span><span class="op">)</span></span>
-<span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  age     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, mean <span class="op">=</span> <span class="fl">65</span>, sd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span>,</span>
-<span>  sbp     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">500</span>, mean <span class="op">=</span> <span class="fl">135</span>, sd <span class="op">=</span> <span class="fl">22</span><span class="op">)</span>,</span>
-<span>  sex     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Male"</span>, <span class="st">"Female"</span><span class="op">)</span>, <span class="fl">500</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>  smoking <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Never"</span>, <span class="st">"Former"</span>, <span class="st">"Current"</span><span class="op">)</span>, <span class="fl">500</span>,</span>
-<span>                   replace <span class="op">=</span> <span class="cn">TRUE</span>, prob <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.35</span>, <span class="fl">0.25</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  outcome <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">1</span>, <span class="fl">0.28</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">500</span></span>
+<span><span class="va">age</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, mean <span class="op">=</span> <span class="fl">65</span>, sd <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">sbp</span> <span class="op">&lt;-</span> <span class="fl">135</span> <span class="op">+</span> <span class="fl">0.8</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">65</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">18</span><span class="op">)</span></span>
+<span><span class="va">treatment</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"control"</span>, <span class="st">"treated"</span><span class="op">)</span>, <span class="va">n</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/findInterval.html" class="external-link">findInterval</a></span><span class="op">(</span><span class="fl">0.06</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">65</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.7</span>, <span class="fl">1.8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Binomial.html" class="external-link">rbinom</a></span><span class="op">(</span><span class="va">n</span>, <span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.8</span> <span class="op">+</span> <span class="fl">0.05</span> <span class="op">*</span> <span class="op">(</span><span class="va">age</span> <span class="op">-</span> <span class="fl">65</span><span class="op">)</span> <span class="op">-</span></span>
+<span>                                 <span class="fl">1.2</span> <span class="op">*</span> <span class="op">(</span><span class="va">treatment</span> <span class="op">==</span> <span class="st">"treated"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">real</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span><span class="va">age</span>, <span class="va">sbp</span>, <span class="va">treatment</span>, <span class="va">score</span>, <span class="va">outcome</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">real</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        age      sbp    sex smoking outcome</span></span>
-<span><span class="co">#&gt; 1 81.45150 157.6411   Male   Never       0</span></span>
-<span><span class="co">#&gt; 2 58.22362 155.1250 Female Current       1</span></span>
-<span><span class="co">#&gt; 3 69.35754 134.9460   Male   Never       0</span></span>
-<span><span class="co">#&gt; 4 72.59435 137.9922   Male  Former       0</span></span>
-<span><span class="co">#&gt; 5 69.85122 119.1566 Female Current       0</span></span>
-<span><span class="co">#&gt; 6 63.72651 130.6413 Female  Former       0</span></span></code></pre></div>
+<span><span class="co">#&gt;        age      sbp treatment score outcome</span></span>
+<span><span class="co">#&gt; 1 81.45150 166.6857   control     0       1</span></span>
+<span><span class="co">#&gt; 2 58.22362 146.0448   treated     0       0</span></span>
+<span><span class="co">#&gt; 3 69.35754 138.4418   control     3       0</span></span>
+<span><span class="co">#&gt; 4 72.59435 143.5237   control     1       1</span></span>
+<span><span class="co">#&gt; 5 69.85122 125.9182   treated     0       0</span></span>
+<span><span class="co">#&gt; 6 63.72651 130.4150   treated     1       0</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="parametric-synthesis-gaussian-copula">Parametric synthesis (Gaussian copula)<a class="anchor" aria-label="anchor" href="#parametric-synthesis-gaussian-copula"></a>
 </h2>
-<p>The default method estimates marginal distributions empirically and
-captures the joint dependence structure via a Gaussian copula on normal
-scores. This preserves both marginal shapes and pairwise
-correlations.</p>
+<p>The default method joins continuous, binary and ordinal columns by a
+Gaussian copula. Every column keeps its observed distribution. The
+dependence between two columns is carried by the correlation of two
+latent normal variables, which is estimated from the data: by the
+correlation of normal scores for two continuous columns, by the
+polyserial correlation for an ordinal and a continuous column, and by
+the polychoric correlation for two ordinal columns.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">syn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">real</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, n <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">syn</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Synthetic data (parametric)</span></span>
 <span><span class="co">#&gt; 500 real -&gt; 500 synthetic records</span></span>
-<span><span class="co">#&gt; Variables: age, sbp, sex, smoking, outcome</span></span></code></pre></div>
+<span><span class="co">#&gt; Variables: age, sbp, treatment, score, outcome</span></span>
+<span><span class="co">#&gt; Column roles: 2 continuous, 3 ordinal</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Real data retained in `$real`: do not share this object as it is.</span></span></code></pre></div>
+<p>Each column has a role, decided from its observed values. A column
+with two values, or a numeric column with few distinct values, is taken
+as ordinal:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">syn</span><span class="op">$</span><span class="va">roles</span></span>
+<span><span class="co">#&gt;          age          sbp    treatment        score      outcome </span></span>
+<span><span class="co">#&gt; "continuous" "continuous"    "ordinal"    "ordinal"    "ordinal"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">syn</span><span class="op">$</span><span class="va">synthetic</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 5</span></span></span>
+<span><span class="co">#&gt;     age   sbp treatment score outcome</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span>  61.1  150. treated       0       0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span>  60.0  112. control       1       0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span>  59.4  144. control       1       1</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span>  53.0  111. treated       0       0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span>  61.7  138. treated       2       0</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span>  52.6  139. treated       1       1</span></span></code></pre></div>
+<p>The two tables can now be compared. First the share of patients with
+the outcome in each treatment arm, then the correlations of the numeric
+columns:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">outcome_by_arm</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/proportions.html" class="external-link">prop.table</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span>arm <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">treatment</span>, outcome <span class="op">=</span> <span class="va">d</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">outcome_by_arm</span><span class="op">(</span><span class="va">real</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          outcome</span></span>
+<span><span class="co">#&gt; arm          0    1</span></span>
+<span><span class="co">#&gt;   control 0.68 0.32</span></span>
+<span><span class="co">#&gt;   treated 0.82 0.18</span></span>
+<span><span class="fu">outcome_by_arm</span><span class="op">(</span><span class="va">syn</span><span class="op">$</span><span class="va">synthetic</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          outcome</span></span>
+<span><span class="co">#&gt; arm          0    1</span></span>
+<span><span class="co">#&gt;   control 0.71 0.29</span></span>
+<span><span class="co">#&gt;   treated 0.81 0.19</span></span>
+<span></span>
+<span><span class="va">num</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"age"</span>, <span class="st">"sbp"</span>, <span class="st">"score"</span>, <span class="st">"outcome"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">real</span><span class="op">[</span><span class="va">num</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          age  sbp score outcome</span></span>
+<span><span class="co">#&gt; age     1.00 0.44  0.55    0.22</span></span>
+<span><span class="co">#&gt; sbp     0.44 1.00  0.29    0.10</span></span>
+<span><span class="co">#&gt; score   0.55 0.29  1.00    0.12</span></span>
+<span><span class="co">#&gt; outcome 0.22 0.10  0.12    1.00</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">syn</span><span class="op">$</span><span class="va">synthetic</span><span class="op">[</span><span class="va">num</span><span class="op">]</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          age  sbp score outcome</span></span>
+<span><span class="co">#&gt; age     1.00 0.52  0.56    0.12</span></span>
+<span><span class="co">#&gt; sbp     0.52 1.00  0.31    0.05</span></span>
+<span><span class="co">#&gt; score   0.56 0.31  1.00    0.04</span></span>
+<span><span class="co">#&gt; outcome 0.12 0.05  0.04    1.00</span></span></code></pre></div>
+<p>In both tables the outcome is less frequent in the treated arm, every
+correlation has the same sign, and no correlation differs by more than
+0.11 between the two.</p>
+<p>The method reproduces pairwise monotone association, not
+interactions. An unordered column with three or more categories is drawn
+on its own unless it is named in the <code>strata</code> argument, and a
+message says so; see <code><a href="../reference/synthesize.html">?synthesize</a></code> for this and for the
+handling of missing values.</p>
+<p>By default the returned object keeps the real table in
+<code>syn$real</code>, so that the functions below can compare against
+it. Saving or sending <code>syn</code> as a whole therefore sends the
+real records as well. For an object that holds synthetic records only,
+use <code>retain_real = FALSE</code> and hand the real table to the
+validation functions yourself:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">shareable</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">real</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, n <span class="op">=</span> <span class="fl">500</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>                        retain_real <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">shareable</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] "synthetic"    "method"       "n_original"   "n_synthetic"  "variables"   </span></span>
+<span><span class="co">#&gt; [6] "retains_real" "roles"</span></span>
+<span><span class="fu"><a href="../reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">shareable</span>, real <span class="op">=</span> <span class="va">real</span>, metrics <span class="op">=</span> <span class="st">"distributional"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ── Synthetic data validation</span></span>
+<span><span class="co">#&gt; ks_statistic_mean: 0.0285 (Good fidelity)</span></span>
+<span><span class="co">#&gt; tvd_mean: 0.01933</span></span></code></pre></div>
+<p>Dropping the real table does not by itself make the synthetic records
+safe to release. The bootstrap and noise methods resample real rows, and
+categorical values are always copied from the data.</p>
 </div>
 <div class="section level2">
 <h2 id="validation">Validation<a class="anchor" aria-label="anchor" href="#validation"></a>
 </h2>
-<p><code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code> computes four classes of
+<p><code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code> computes five groups of
 metrics:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">syn</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">val</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">syn</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">val</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Synthetic data validation</span></span>
-<span><span class="co">#&gt; ks_statistic_mean: 0.0247 (Good fidelity)</span></span>
-<span><span class="co">#&gt; correlation_diff: 0.0141 (Excellent)</span></span>
-<span><span class="co">#&gt; discriminative_auc: 0.5117 (Indistinguishable)</span></span>
-<span><span class="co">#&gt; nn_distance_ratio: 0.8595 (Moderate risk)</span></span></code></pre></div>
+<span><span class="co">#&gt; ks_statistic_mean: 0.0285 (Good fidelity)</span></span>
+<span><span class="co">#&gt; tvd_mean: 0.01933</span></span>
+<span><span class="co">#&gt; correlation_diff: 0.0146 (Excellent)</span></span>
+<span><span class="co">#&gt; correlation_max_diff: 0.1408</span></span>
+<span><span class="co">#&gt; pair_tvd_max: 0.06</span></span>
+<span><span class="co">#&gt; discriminative_auc: 0.5281 (Indistinguishable)</span></span>
+<span><span class="co">#&gt; pmse: 0.0006566</span></span>
+<span><span class="co">#&gt; pmse_ratio: 1.051</span></span>
+<span><span class="co">#&gt; nn_distance_ratio: 0.9551 (typical of independent synthesis)</span></span>
+<span><span class="co">#&gt; identical_row_share: 0</span></span>
+<span><span class="co">#&gt; real_duplicate_share: 0</span></span></code></pre></div>
+<p>Each row also reports a <code>status</code>. A metric that could not
+be computed, for example because a model fit failed, has
+<code>value = NA</code> and status <code>"failed"</code> or
+<code>"not_estimable"</code> with the reason alongside. It is never
+given a label such as “Indistinguishable”. A row for which no published
+threshold is known is printed without a verdict word. The verdict words
+are reading aids only: fixed thresholds on the value, not tests, and
+none of them says that a table is fit for a purpose or safe to
+share.</p>
 <ul>
 <li>
-<strong>KS statistic</strong>: distributional similarity (lower is
-better).</li>
+<strong>KS statistic</strong>: distributional similarity of the
+numeric columns (lower is better).</li>
 <li>
-<strong>Correlation difference</strong>: preservation of variable
-associations.</li>
+<strong>Total variation distance</strong>: distributional similarity
+of the categorical and discrete columns, here <code>treatment</code>,
+<code>score</code> and <code>outcome</code>. The KS statistic leaves out
+character and factor columns such as <code>treatment</code>.</li>
 <li>
-<strong>Discriminative AUC</strong>: can a classifier distinguish
-real from synthetic? Values near 0.5 mean indistinguishable.</li>
+<strong>Correlation difference</strong>: the Frobenius norm of the
+difference of the two correlation matrices, divided by
+<code>p^2</code>.</li>
 <li>
-<strong>NN distance ratio</strong>: privacy metric. Values above 1
-indicate synthetic records are not memorizing real individuals.</li>
+<strong>Largest correlation difference</strong>: the worst single
+pair, so that one badly reproduced pair cannot hide in that average. The
+association of a pair is the latent correlation the copula fits, not a
+Pearson correlation of the values.</li>
+<li>
+<strong>Largest two-way distance</strong>: the worst pair of
+categorical or discrete columns, measured on their two-way table.</li>
+<li>
+<strong>Discriminative AUC</strong>: in-sample AUC of a main-effects
+logistic regression of real versus synthetic rows. It detects
+differences in means much better than differences in spread or
+dependence, and its labels depend on the numbers of rows and columns.
+With equal means, a difference in skewness can still move it away from
+0.5.</li>
+<li>
+<strong>pMSE and its ratio</strong>: the propensity score mean
+squared error of Snoke et al. (2018). A logistic model for membership in
+the synthetic table, with every column as a main effect, is fitted to
+the two tables stacked; <code>pmse_ratio</code> divides the mean squared
+distance of its fitted probabilities from the synthetic share by the
+expectation of that quantity when the synthetic records are drawn from
+the real table itself, as a resample or from a correct model fitted to
+it. Such a synthesizer scores 1 on average; two tables of the same size
+drawn independently from one distribution score about 2. With main
+effects only, the model sees differences in means and in the shares of
+categories but not in the association between columns: two tables with
+the same means and shares give a <code>pmse</code> of 0 whatever their
+associations. The correlation and two-way rows look at pairs.</li>
+<li>
+<strong>NN distance ratio</strong>: how far synthetic records lie
+from real ones, against how far real records lie from each other. Its
+bands come from a simulation of independent synthesis; none of them says
+the data are private.</li>
+<li>
+<strong>Identical row share</strong>: the share of synthetic records
+that hold the values of a real record, next to the share of real records
+the real table itself repeats.</li>
 </ul>
+<p>The summary rows are means and maxima. The <code>"details"</code>
+attribute says which column or pair each of them rests on:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">val</span>, <span class="st">"details"</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">variables</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 7 × 4</span></span></span>
+<span><span class="co">#&gt;   column    role       measure           value</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>             <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> age       continuous KS              0.052  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> sbp       continuous KS              0.026  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> score     ordinal    KS              0.028  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> outcome   ordinal    KS              0.008  </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> treatment ordinal    total variation 0.010<span style="text-decoration: underline;">0</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> score     ordinal    total variation 0.04   </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">7</span> outcome   ordinal    total variation 0.008<span style="text-decoration: underline;">00</span></span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">pairs</span>, <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 6</span></span></span>
+<span><span class="co">#&gt;   column_1 column_2  measure         real synthetic difference</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>          <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> age      sbp       normal scores 0.442      0.522     0.080<span style="text-decoration: underline;">0</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> age      treatment polyserial    0.063<span style="text-decoration: underline;">4</span>     0.129     0.065<span style="text-decoration: underline;">7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> age      score     polyserial    0.595      0.613     0.018<span style="text-decoration: underline;">1</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> age      outcome   polyserial    0.303      0.163    -<span style="color: #BB0000;">0.141</span></span></span></code></pre></div>
+<p>The worst pair is the one to look at first:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">assoc</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">pairs</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">pairs</span><span class="op">$</span><span class="va">measure</span> <span class="op">!=</span> <span class="st">"two-way TVD"</span>, <span class="op">]</span></span>
+<span><span class="va">assoc</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">assoc</span><span class="op">$</span><span class="va">difference</span><span class="op">)</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 6</span></span></span>
+<span><span class="co">#&gt;   column_1 column_2 measure     real synthetic difference</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> age      outcome  polyserial 0.303     0.163     -<span style="color: #BB0000;">0.141</span></span></span></code></pre></div>
+<p>Every categorical marginal is within 0.05 of the real one, no two-way
+table is more than 0.1 away, and no pair’s association is more than 0.15
+out. No synthetic record holds the values of a real record, and no real
+record is repeated in this table, so the two copying rows are both
+zero.</p>
 </div>
 <div class="section level2">
 <h2 id="comparing-methods">Comparing methods<a class="anchor" aria-label="anchor" href="#comparing-methods"></a>
 </h2>
 <p><code><a href="../reference/compare_methods.html">compare_methods()</a></code> runs all three synthesis methods on
-the same data and returns a single comparison table:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+the same data and returns a single comparison table. With a seed the
+table is the same on every run:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_methods.html">compare_methods</a></span><span class="op">(</span><span class="va">real</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Warning: The bootstrap method adds continuous noise to 2 numeric columns with few</span></span>
+<span><span class="co">#&gt; distinct whole numbers: <span style="color: #0000BB;">"score"</span> and <span style="color: #0000BB;">"outcome"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> They are returned as non-integer values, some below the smallest or above the</span></span>
+<span><span class="co">#&gt;   largest observed value. Pass them as factors or logical columns, which this</span></span>
+<span><span class="co">#&gt;   method copies, or use the parametric method.</span></span>
+<span><span class="co">#&gt; Warning: The noise method adds continuous noise to 2 numeric columns with few distinct</span></span>
+<span><span class="co">#&gt; whole numbers: <span style="color: #0000BB;">"score"</span> and <span style="color: #0000BB;">"outcome"</span>.</span></span>
+<span><span class="co">#&gt; <span style="color: #00BBBB;">ℹ</span> They are returned as non-integer values, some below the smallest or above the</span></span>
+<span><span class="co">#&gt;   largest observed value. Pass them as factors or logical columns, which this</span></span>
+<span><span class="co">#&gt;   method copies, or use the parametric method.</span></span>
 <span><span class="va">comp</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Synthesis method comparison</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 12 × 4</span></span></span>
-<span><span class="co">#&gt;    method     metric              value interpretation   </span></span>
-<span><span class="co">#&gt;  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>               <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> parametric ks_statistic_mean  0.024<span style="text-decoration: underline;">7</span> Good fidelity    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> parametric correlation_diff   0.014<span style="text-decoration: underline;">1</span> Excellent        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> parametric discriminative_auc 0.512  Indistinguishable</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> parametric nn_distance_ratio  0.988  Moderate risk    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> bootstrap  ks_statistic_mean  0.142  Acceptable       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> bootstrap  correlation_diff   0.018<span style="text-decoration: underline;">1</span> Excellent        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> bootstrap  discriminative_auc 0.505  Indistinguishable</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> bootstrap  nn_distance_ratio  1.09   Good privacy     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> noise      ks_statistic_mean  0.135  Acceptable       </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> noise      correlation_diff   0.016<span style="text-decoration: underline;">2</span> Excellent        </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> noise      discriminative_auc 0.501  Indistinguishable</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> noise      nn_distance_ratio  1.36   Good privacy</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 33 × 7</span></span></span>
+<span><span class="co">#&gt;    method     metric                  value interpretation   status reason     n</span></span>
+<span><span class="co">#&gt;  <span style="color: #BCBCBC;">*</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>            <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> parametric ks_statistic_mean    0.028<span style="text-decoration: underline;">5</span>   Good fidelity    ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> parametric tvd_mean             0.019<span style="text-decoration: underline;">3</span>   -                ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> parametric correlation_diff     0.014<span style="text-decoration: underline;">6</span>   Excellent        ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> parametric correlation_max_diff 0.141    -                ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> parametric pair_tvd_max         0.06     -                ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> parametric discriminative_auc   0.528    Indistinguishab… ok     <span style="color: #BB0000;">NA</span>      <span style="text-decoration: underline;">1</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> parametric pmse                 0.000<span style="text-decoration: underline;">657</span> -                ok     <span style="color: #BB0000;">NA</span>      <span style="text-decoration: underline;">1</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> parametric pmse_ratio           1.05     -                ok     <span style="color: #BB0000;">NA</span>      <span style="text-decoration: underline;">1</span>000</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> parametric nn_distance_ratio    0.867    typical of inde… ok     <span style="color: #BB0000;">NA</span>       200</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> parametric identical_row_share  0        -                ok     <span style="color: #BB0000;">NA</span>       500</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 23 more rows</span></span></span></code></pre></div>
+<p>The bootstrap and noise methods warn that they add continuous noise
+to <code>score</code> and <code>outcome</code>, which hold a few whole
+numbers each. In their synthetic tables these columns hold non-integer
+values, some below the smallest or above the largest observed value,
+which shows in their total variation distances; the parametric method
+keeps them discrete. Passed as factors, such columns would be copied by
+these two methods.</p>
 </div>
 <div class="section level2">
 <h2 id="privacy-risk-assessment">Privacy risk assessment<a class="anchor" aria-label="anchor" href="#privacy-risk-assessment"></a>
 </h2>
-<p><code><a href="../reference/privacy_risk.html">privacy_risk()</a></code> provides a deeper privacy audit with
-three metrics: nearest-neighbor distance ratio, membership inference
-accuracy, and (optionally) attribute disclosure risk for sensitive
-columns.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/privacy_risk.html">privacy_risk</a></span><span class="op">(</span><span class="va">syn</span>, sensitive_cols <span class="op">=</span> <span class="st">"age"</span><span class="op">)</span></span>
+<p><code><a href="../reference/privacy_risk.html">privacy_risk()</a></code> provides further privacy diagnostics with
+three metrics: nearest-neighbor distance ratio, real-versus-synthetic
+classifier accuracy, and (optionally) attribute disclosure risk for
+sensitive columns.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">pr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/privacy_risk.html">privacy_risk</a></span><span class="op">(</span><span class="va">syn</span>, sensitive_cols <span class="op">=</span> <span class="st">"age"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">pr</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── Privacy risk assessment</span></span>
-<span><span class="co">#&gt; [!] nn_distance_ratio: 1.0682 (Medium)</span></span>
-<span><span class="co">#&gt; [OK] membership_inference_acc: 0.497 (Low)</span></span>
-<span><span class="co">#&gt; [OK] attribute_disclosure_age: 2e-04 (Low)</span></span></code></pre></div>
+<span><span class="co">#&gt; [-] nn_distance_ratio: 0.9551 (typical of independent synthesis)</span></span>
+<span><span class="co">#&gt; [-] membership_inference_acc: 0.519 (Low)</span></span>
+<span><span class="co">#&gt; [!] attribute_disclosure_age: 0.3983 (Medium)</span></span></code></pre></div>
+<p><code>membership_inference_acc</code> is the in-sample balanced
+accuracy of a classifier separating real from synthetic rows. Like the
+discriminative AUC, it detects differences in means much better than
+differences in spread or dependence, and it does not show whether a
+given person’s presence in the real data can be inferred. Its risk
+levels, and those of <code>attribute_disclosure_age</code>, are fixed
+thresholds and reading aids only: <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code> marks a “Low”
+level with the neutral <code>[-]</code>, not with an approval mark. A
+“Low” label is not a guarantee of privacy, and a “Medium” or “High”
+label can come from the in-sample bias in a small table, from a
+difference in skewness, or from the noise that the bootstrap and noise
+methods add to a discrete column.</p>
+<p>The distance ratio carries no risk level. Its bands say where the
+number sits against a simulation of synthesis that is independent of the
+real table, which is a statement about distances, not about privacy; a
+value in the top band is no evidence that no record was copied.
+<code><a href="../reference/privacy_risk.html">privacy_risk()</a></code> and <code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code> sample
+up to 200 records per side in the same way, the number with which the
+band edges were set, so with the same seed they report the same ratio,
+as they do here.</p>
 </div>
 <div class="section level2">
 <h2 id="downstream-model-fidelity">Downstream model fidelity<a class="anchor" aria-label="anchor" href="#downstream-model-fidelity"></a>
@@ -189,39 +419,162 @@ columns.</p>
 <p><code><a href="../reference/model_fidelity.html">model_fidelity()</a></code> trains a predictive model on synthetic
 data and evaluates it on real data. The real-data baseline uses
 in-sample evaluation as an upper bound.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mf</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/model_fidelity.html">model_fidelity</a></span><span class="op">(</span><span class="va">syn</span>, outcome <span class="op">=</span> <span class="st">"outcome"</span><span class="op">)</span></span>
 <span><span class="va">mf</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 3</span></span></span>
-<span><span class="co">#&gt;   train_data metric value</span></span>
-<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> real       auc    0.523</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> synthetic  auc    0.502</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
+<span><span class="co">#&gt;   train_data metric value status reason</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> real       auc    0.648 ok     <span style="color: #BB0000;">NA</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> synthetic  auc    0.644 ok     <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <p>A synthetic-trained model with AUC close to the real-trained baseline
-indicates that the synthetic data preserves the predictive signal.</p>
+indicates that the synthetic data preserves the predictive signal. The
+real-trained row above is scored on the records it was fitted to, so it
+is an upper bound rather than a fair comparison. Hold part of the real
+table out of the synthesis and both models are scored on records neither
+has seen:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">train</span> <span class="op">&lt;-</span> <span class="va">real</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">400</span>, <span class="op">]</span></span>
+<span><span class="va">held</span> <span class="op">&lt;-</span> <span class="va">real</span><span class="op">[</span><span class="fl">401</span><span class="op">:</span><span class="fl">500</span>, <span class="op">]</span></span>
+<span><span class="va">syn_train</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">train</span>, method <span class="op">=</span> <span class="st">"parametric"</span>, n <span class="op">=</span> <span class="fl">400</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/model_fidelity.html">model_fidelity</a></span><span class="op">(</span><span class="va">syn_train</span>, outcome <span class="op">=</span> <span class="st">"outcome"</span>, holdout <span class="op">=</span> <span class="va">held</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 5</span></span></span>
+<span><span class="co">#&gt;   train_data metric value status reason</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> real       auc    0.628 ok     <span style="color: #BB0000;">NA</span>    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> synthetic  auc    0.608 ok     <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
+<p>A row that could not be scored reports <code>status</code> and
+<code>reason</code> instead of a bare <code>NA</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="privacy-utility-trade-off">Privacy-utility trade-off<a class="anchor" aria-label="anchor" href="#privacy-utility-trade-off"></a>
 </h2>
-<p>Higher <code>noise_level</code> improves privacy but reduces
-utility:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>A larger <code>noise_level</code> moves the synthetic records further
+from the real ones, as the distance ratio shows, while the mean KS
+statistic changes little until the noise is large. The distance ratio is
+not a measure of privacy, as above. Each call warns about
+<code>score</code> and <code>outcome</code>, as in the comparison of
+methods; the warnings are not shown here:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">nl</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.2</span>, <span class="fl">0.5</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">s</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/synthesize.html">synthesize</a></span><span class="op">(</span><span class="va">real</span>, method <span class="op">=</span> <span class="st">"noise"</span>, noise_level <span class="op">=</span> <span class="va">nl</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">s</span><span class="op">)</span></span>
+<span>  <span class="va">v</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/validate_synthetic.html">validate_synthetic</a></span><span class="op">(</span><span class="va">s</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span>  <span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">results</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>    noise_level <span class="op">=</span> <span class="va">nl</span>,</span>
 <span>    ks <span class="op">=</span> <span class="va">v</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">v</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"ks_statistic_mean"</span><span class="op">]</span>,</span>
-<span>    privacy <span class="op">=</span> <span class="va">v</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">v</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"nn_distance_ratio"</span><span class="op">]</span></span>
+<span>    nn_ratio <span class="op">=</span> <span class="va">v</span><span class="op">$</span><span class="va">value</span><span class="op">[</span><span class="va">v</span><span class="op">$</span><span class="va">metric</span> <span class="op">==</span> <span class="st">"nn_distance_ratio"</span><span class="op">]</span></span>
 <span>  <span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">results</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   noise_level        ks   privacy</span></span>
-<span><span class="co">#&gt; 1        0.05 0.1373333 0.7011986</span></span>
-<span><span class="co">#&gt; 2        0.10 0.1346667 1.3123723</span></span>
-<span><span class="co">#&gt; 3        0.20 0.1393333 1.9435324</span></span>
-<span><span class="co">#&gt; 4        0.50 0.1673333 4.6841489</span></span></code></pre></div>
+<span><span class="va">tradeoff</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="va">results</span><span class="op">)</span></span>
+<span><span class="va">tradeoff</span></span>
+<span><span class="co">#&gt;   noise_level     ks  nn_ratio</span></span>
+<span><span class="co">#&gt; 1        0.05 0.1635 0.6586409</span></span>
+<span><span class="co">#&gt; 2        0.10 0.1610 1.1979212</span></span>
+<span><span class="co">#&gt; 3        0.20 0.1640 2.1108075</span></span>
+<span><span class="co">#&gt; 4        0.50 0.1855 4.1189199</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="agreement-with-synthpop">Agreement with synthpop<a class="anchor" aria-label="anchor" href="#agreement-with-synthpop"></a>
+</h2>
+<p><code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code> and <code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code>
+compute some of the measures that ‘synthpop’ computes too, and the tests
+of this package compare their values with those of
+<code><a href="https://rdrr.io/pkg/synthpop/man/utility.gen.html" class="external-link">synthpop::utility.gen()</a></code> and
+<code><a href="https://rdrr.io/pkg/synthpop/man/disclosure.html" class="external-link">synthpop::disclosure()</a></code>. This section lists the cases in
+which the two packages gave different values. The cases describe
+‘synthpop’ 1.9-2, called on two data frames, with
+<code>print.flag = TRUE</code>, its default. In that version
+<code>print.flag</code> changes what <code>utility.gen()</code> fits:
+with <code>print.flag = FALSE</code> it keeps a factor column with a
+single value in the model, and the fit then stops with an error. In
+<code>disclosure()</code> the argument only controls what is printed, so
+the cases listed for it hold with either setting.</p>
+<div class="section level3">
+<h3 id="pmse">pMSE<a class="anchor" aria-label="anchor" href="#pmse"></a>
+</h3>
+<p>In <code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code>, rows with a missing value are
+left out of the fit, where <code>utility.gen()</code> instead adds an
+indicator column for them. A column with a single value in the rows of
+the fit is left out of the model, as <code>utility.gen()</code> leaves
+it out. The two rules part company over a column that holds a single
+value in the real table: <code>utility.gen()</code> leaves such a column
+out when the synthetic table holds a single value in it too, whatever
+that value is, or holds it as a character column none of whose values
+reads as a number, or all of whose values read as the same number,
+whereas <code><a href="../reference/validate_synthetic.html">validate_synthetic()</a></code> leaves a column out only when
+the two tables hold one value between them. On tables without missing
+values <code>pmse</code> and <code>pmse_ratio</code> agree with the pMSE
+and S_pMSE of <code>utility.gen(method = "logit", maxorder = 0)</code>
+apart from those cases, where the column stays in the model here and
+helps to tell the two tables apart, and apart from a column whose kind
+differs between the two tables (numbers, dates or times; logical values;
+factor or character values): <code>pmse</code> and
+<code>pmse_ratio</code> are then not estimable here, while
+<code>utility.gen()</code> may still return a value.</p>
+</div>
+<div class="section level3">
+<h3 id="disclosure-measures">Disclosure measures<a class="anchor" aria-label="anchor" href="#disclosure-measures"></a>
+</h3>
+<p>The differences between <code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code> and
+<code>disclosure()</code> are what our runs of <code>disclosure()</code>
+on two data frames showed, and the first of them is not a rare case:</p>
+<ul>
+<li>Values that only one table holds. When exactly one of the two tables
+lacked values of the target, or of a single key, that the other one had,
+<code>DiSCO</code> and <code>DiSDiO</code> of ‘synthpop’ (for a key also
+<code>iS</code> and <code>DiS</code>) differed from the counts made by
+hand in two cases: for a numeric column without missing values whose
+values sort differently as text and as numbers (9 and 10, say), and,
+with <code>compare.synorig = FALSE</code>, for a factor whose levels are
+not in alphabetical order. The difference was up to 83 percentage
+points. <code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code> gave the counts made by hand.
+When each table had a value that the other one lacked, and when both had
+the same values, the two functions agreed. The output of
+<code>syn()</code> in ‘synthpop’ met the condition: in our runs with the
+methods <code>"cart"</code> and <code>"sample"</code> on the complete
+records of survey data shipped with that package, every synthetic value
+of a numeric column was a value of the real data, and a column with many
+distinct values lost some of them in every run. So the real table had
+values that the synthetic one lacked and never the reverse. With such a
+column as target, <code>DiSCO</code> of ‘synthpop’ differed from that of
+<code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code> in more than half of the runs when its
+values sorted differently as text and as numbers, and in none when they
+sorted alike, as two-digit ages do. For a factor target the two
+functions agreed in all of them.</li>
+<li>With a single key that is a factor or a character column,
+<code>UiOiS</code> of ‘synthpop’ at its default settings also counted
+the real records with a unique key value that no synthetic record had.
+With <code>compare.synorig = FALSE</code> it counted such a record only
+when the key was a factor in the synthetic table and the value of the
+record was one of its levels without records, as in a subset before
+<code><a href="https://rdrr.io/r/base/droplevels.html" class="external-link">droplevels()</a></code>. <code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code> does not count
+such records. For a single numeric or logical key, and for two keys, the
+two functions agreed.</li>
+<li>A whole number stored in different ways. For the double
+<code>100000</code> in the synthetic table ‘synthpop’ used the text
+<code>"1e+05"</code>: it matched the text value <code>"1e+05"</code> in
+the real table and not the label <code>"100000"</code>, and with
+<code>compare.synorig = FALSE</code> not the integer
+<code>100000L</code> either. Here it is the other way round.</li>
+<li>‘synthpop’ writes a missing value as the label
+<code>"Missing"</code> and joins the keys into one string with
+<code>" | "</code>, so a value that is itself <code>"Missing"</code>, or
+that contains the separator, can be merged with another one there; here
+they stay apart.</li>
+<li>Missing values in only one of the two tables. At its default
+settings <code>disclosure()</code> stopped with an error when a factor
+or character target had missing values in one table only, whichever
+table it was, and when a numeric key or target had them in the synthetic
+table only. It returned values when only a factor or character key had
+them, in either table, and when a numeric column had them in the real
+table only. With <code>compare.synorig = FALSE</code> it returned values
+for factor and numeric columns in all these cases, and stopped for a
+character column with missing values. Wherever it returned values in
+these runs, they were the ones <code><a href="../reference/disclosure_risk.html">disclosure_risk()</a></code>
+gives.</li>
+</ul>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
