@@ -1,5 +1,7 @@
 # syntheticdata 0.1.2
 
+* Released on CRAN on 19 December 2026.
+
 ## Real data in the returned object
 
 * `synthesize()` has always kept a full copy of the input in `$real`.
@@ -459,6 +461,11 @@
 
 # syntheticdata 0.1.1
 
+* Not released on CRAN; its changes reach CRAN with 0.1.2.
+
+# syntheticdata 0.1.0
+
+* Released on CRAN on 2 April 2026.
 * Initial release.
 * `synthesize()`: Parametric (Gaussian copula), bootstrap with noise
   injection, and Laplace noise perturbation methods.
