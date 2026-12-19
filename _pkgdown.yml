@@ -1,6 +1,9 @@
 url: https://cuiweig.github.io/syntheticdata/
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    primary: "#715BDE"
 
 reference:
   - title: "Data Synthesis"

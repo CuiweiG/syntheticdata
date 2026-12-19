@@ -13,3 +13,4 @@
 ^inst/notes$
 ^inst/scripts$
 ^\.mailmap$
+^pkgdown$

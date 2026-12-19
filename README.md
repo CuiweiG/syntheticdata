@@ -1,27 +1,56 @@
-<div align="center">
+# syntheticdata <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
-# syntheticdata
-
-*Synthetic Clinical Data with Utility and Disclosure Diagnostics*
-
+<!-- badges: start -->
 [![CRAN status](https://www.r-pkg.org/badges/version/syntheticdata)](https://CRAN.R-project.org/package=syntheticdata)
 [![CRAN checks](https://badges.cranchecks.info/worst/syntheticdata.svg)](https://cran.r-project.org/web/checks/check_results_syntheticdata.html)
 [![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/syntheticdata)](https://CRAN.R-project.org/package=syntheticdata)
 [![R-CMD-check](https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml/badge.svg)](https://github.com/CuiweiG/syntheticdata/actions/workflows/R-CMD-check.yml)
 [![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.syntheticdata-blue.svg)](https://doi.org/10.32614/CRAN.package.syntheticdata)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+<!-- badges: end -->
 
-</div>
-
----
-
-## Overview
+*Synthetic Clinical Data with Utility and Disclosure Diagnostics*
 
 `syntheticdata` makes synthetic versions of a single clinical table by
 one of three simple methods and reports how well they reproduce the
 real data and how close their records lie to the real ones, for
 analysts who want such a table to develop and test analysis code, to
 teach, or to check methods.
+
+Close agreement with the real table does not rule out synthetic records
+identical to real ones. On Fisher's iris data (Figure 1), the Gaussian
+copula reproduces the marginal distributions and the correlations well,
+and one of its 150 records matches a real record exactly.
+`syntheticdata` reports such matches in the same output as the utility
+measures, next to how often the real table repeats its own records.
+
+<div align="center">
+<img src="man/figures/fig1_synthetic_validation.png" width="100%" alt="Densities, correlations and nearest-neighbor distances of real and synthetic iris data"/>
+</div>
+
+> **Figure 1 | Utility and disclosure diagnostics for a synthetic
+> version of Fisher's iris data.** The figure and the numbers in this
+> caption were produced with version 0.1.2 of the package by
+> `inst/scripts/gen_figures.R`, which is kept in the GitHub repository
+> and not in the package. The four measurements of the 150 flowers were
+> synthesized via Gaussian copula and the species drawn from its
+> observed frequencies.
+> (**a**) Densities of the real (shaded) and synthetic (line) values,
+> with the two-sample KS statistic of each measurement (mean 0.06).
+> (**b**) Correlation of each pair of measurements, real against
+> synthetic; the dashed line marks equality (Frobenius diff = 0.0169).
+> SL, sepal length; SW, sepal width; PL, petal length; PW, petal width.
+> (**c**) Distance from each synthetic record to its nearest real record
+> and from each real record to its nearest other real record, with the
+> measurements scaled by their standard deviations in the real data;
+> dashed lines mark the medians. The synthetic median is 1.475 times the
+> real one, the nearest-neighbor distance ratio. Two synthetic records
+> lie at distance 0; one of them (0.7%) also has the species of its real
+> match and so is identical to a real record. The real data hold one
+> pair of identical records.
+> Data: Fisher (1936) *Ann. Eugenics* 7:179.
+
+## Overview
 
 Not intended for:
 
@@ -65,31 +94,6 @@ survey data.
 `syntheticdata` is aimed at clinical tables and puts privacy
 diagnostics next to the utility measures. Besides base R it depends on
 `cli`, `dplyr` and `tibble` only.
-
----
-
-<div align="center">
-<img src="man/figures/fig1_synthetic_validation.png" width="700" alt="Synthetic data validation"/>
-</div>
-
-> **Figure 1 | Real and synthetic iris measurements, with three
-> validation metrics.** The figure and the numbers in this caption were
-> produced with version 0.1.2 of the package by
-> `inst/scripts/gen_figures.R`, which is kept in the GitHub repository
-> and not in the package. Fisher's iris dataset (*n* = 150): the four
-> numeric variables synthesized via Gaussian copula, the species drawn
-> from its observed frequencies.
-> (**a**) Marginal density overlays of real (blue) and synthetic
-> (orange) values (mean KS = 0.06). (**b**) Pairwise correlations, real
-> against synthetic (Frobenius diff = 0.0169). (**c**) Discriminative
-> AUC = 0.559 (in-sample AUC of a main-effects logistic regression,
-> which detects differences in means much better than differences in
-> spread or dependence), mean KS statistic = 0.060, and nearest-neighbor
-> distance ratio = 1.475: the median distance from a synthetic record to
-> its nearest real record is 1.475 times the median distance from a real
-> record to its nearest other real record. One synthetic record (0.7%)
-> is identical to a real one.
-> Data: Fisher (1936) *Ann. Eugenics* 7:179.
 
 ---
 
