@@ -4,6 +4,8 @@
 
 CRAN release: 2026-12-19
 
+- Released on CRAN on 19 December 2026.
+
 ### Real data in the returned object
 
 - [`synthesize()`](https://cuiweig.github.io/syntheticdata/reference/synthesize.md)
@@ -548,6 +550,13 @@ CRAN release: 2026-12-19
 
 ## syntheticdata 0.1.1
 
+- Not released on CRAN; its changes reach CRAN with 0.1.2.
+
+## syntheticdata 0.1.0
+
+CRAN release: 2026-04-02
+
+- Released on CRAN on 2 April 2026.
 - Initial release.
 - [`synthesize()`](https://cuiweig.github.io/syntheticdata/reference/synthesize.md):
   Parametric (Gaussian copula), bootstrap with noise injection, and
